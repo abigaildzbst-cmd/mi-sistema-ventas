@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Sistema de Ventas - Mi Súper Cole</title>
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+    }
+    input, button {
+      padding: 8px;
+      margin: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #ddd;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mini Sistema de Ventas - Mi Súper Cole</h1>
+
+  <!-- FORMULARIO -->
+  <h2>Agregar / Actualizar Producto</h2>
+
+  <input type="text" id="productName" placeholder="Nombre del producto">
+  <input type="number" id="productPrice" placeholder="Precio">
+  <input type="number" id="productQty" placeholder="Cantidad">
+  <button id="addBtn" onclick="addProduct()">Agregar Producto</button>
+
+  <!-- BUSCAR -->
+  <h2>Buscar Producto</h2>
+  <input type="text" id="searchInput" placeholder="Buscar por nombre" onkeyup="searchProduct()">
+
+  <!-- TABLA -->
+  <h2>Lista de Productos</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="productsTable"></tbody>
+  </table>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let editId = null;
+
+    function saveProducts() {
+      localStorage.setItem("products", JSON.stringify(products));
+    }
+
+    function addProduct() {
+      const name = document.getElementById("productName").value;
+      const price = document.getElementById("productPrice").value;
+      const qty = document.getElementById("productQty").value;
+
+      if (!name || !price || !qty) {
+        alert("Completa todos los campos.");
+        return;
+      }
+
+      if (editId) {
+        // actualizar producto
+        const p = products.find(x => x.id === editId);
+        p.name = name;
+        p.price = price;
+        p.qty = qty;
+
+        editId = null;
+        document.getElementById("addBtn").innerText = "Agregar Producto";
+        alert("Producto actualizado correctamente");
+      } else {
+        // agregar producto
+        const product = {
+          id: Date.now(),
+          name,
+          price,
+          qty
+        };
+        products.push(product);
+        alert("Producto agregado correctamente");
+      }
+
+      saveProducts();
+      displayProducts();
+
+      document.getElementById("productName").value = "";
+      document.getElementById("productPrice").value = "";
+      document.getElementById("productQty").value = "";
+    }
+
+    function searchProduct() {
+      const text = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(text));
+      displayProducts(filtered);
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      saveProducts();
+      displayProducts();
+    }
+
+    function editProduct(id) {
+      const p = products.find(x => x.id === id);
+
+      document.getElementById("productName").value = p.name;
+      document.getElementById("productPrice").value = p.price;
+      document.getElementById("productQty").value = p.qty;
+
+      editId = id;
+
+      document.getElementById("addBtn").innerText = "Actualizar Producto";
+    }
+
+    function displayProducts(list = products) {
+      const table = document.getElementById("productsTable");
+      table.innerHTML = "";
+
+      list.forEach(p => {
+        table.innerHTML += `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.price}</td>
+            <td>${p.qty}</td>
+            <td>
+              <button onclick="editProduct(${p.id})">Editar</button>
+              <button onclick="deleteProduct(${p.id})">Eliminar</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    window.onload = displayProducts;
+  </script>
+
+</body>
+</html>
